@@ -15,4 +15,5 @@ add_library(bminor_frontend STATIC
     src/AST.cpp
     src/ASTPrinter.cpp
     src/Parser.cpp
+    src/SyntaxHighlighter.cpp
 )
