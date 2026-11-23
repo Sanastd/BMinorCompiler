@@ -12,4 +12,5 @@ add_library(bminor_frontend STATIC
     src/Diagnostics.cpp
     src/Token.cpp
     src/Lexer.cpp
+    src/AST.cpp
 )
