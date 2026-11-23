@@ -11,4 +11,5 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)
 add_library(bminor_frontend STATIC
     src/Diagnostics.cpp
     src/Token.cpp
+    src/Lexer.cpp
 )
