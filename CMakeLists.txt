@@ -17,4 +17,5 @@ add_library(bminor_frontend STATIC
     src/Parser.cpp
     src/SyntaxHighlighter.cpp
     src/ANSIRenderer.cpp
+    src/HTMLRenderer.cpp
 )
