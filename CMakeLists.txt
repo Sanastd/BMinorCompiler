@@ -14,4 +14,5 @@ add_library(bminor_frontend STATIC
     src/Lexer.cpp
     src/AST.cpp
     src/ASTPrinter.cpp
+    src/Parser.cpp
 )
