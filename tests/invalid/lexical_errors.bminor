@@ -1,0 +1,20 @@
+// Lexical error test file
+// Contains invalid characters, unterminated string, and unterminated comment
+
+valid_var: integer = 42;
+
+// Illegal characters: @ and $ and #
+bad_at: integer = @;
+bad_dollar: integer = $;
+
+// Unterminated string literal before newline
+broken_str: string = "This string is not terminated;
+
+// Valid declaration to verify recovery
+recovered_var: integer = 100;
+
+// Unterminated character literal
+bad_char: char = 'abc;
+
+// Unterminated block comment at end of file
+/* This block comment never ends...

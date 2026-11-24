@@ -1,0 +1,20 @@
+// Test all escape sequences in strings and characters
+
+global_msg: string = "Hello, \"B-Minor\" World!\n\tTabbed\r\\Backslash\\\0NullByte";
+newline_char: char = '\n';
+tab_char: char = '\t';
+quote_char: char = '\'';
+backslash_char: char = '\\';
+
+test_strings: function void () = {
+    s1: string = "Line 1\nLine 2\n";
+    s2: string = "Escape: \a\b\f\v";
+    c: char = 'x';
+    
+    b1: boolean = true;
+    b2: boolean = false;
+    
+    if (b1 && !b2) {
+        print global_msg, newline_char, s1, s2, c, "\n";
+    }
+}

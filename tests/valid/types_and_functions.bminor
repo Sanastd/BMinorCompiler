@@ -1,0 +1,35 @@
+// Test prototypes, functions with multiple parameters, primitive types, and auto
+
+// Function prototypes
+add: function integer ( a: integer, b: integer );
+greet: function void ( name: string );
+compute: function auto ( x: integer, flag: boolean );
+
+// Global variables with various types
+g_int: integer = 100;
+g_bool: boolean = true;
+g_char: char = 'Z';
+g_str: string = "compiler";
+
+// Function definitions
+add: function integer ( a: integer, b: integer ) = {
+    return a + b;
+}
+
+greet: function void ( name: string ) = {
+    print "Hello, ", name, "!\n";
+}
+
+compute: function auto ( x: integer, flag: boolean ) = {
+    if (flag) {
+        return x * 2;
+    }
+    return x;
+}
+
+main: function integer () = {
+    sum: auto = add(g_int, 50);
+    greet(g_str);
+    res: integer = compute(sum, g_bool);
+    return res;
+}

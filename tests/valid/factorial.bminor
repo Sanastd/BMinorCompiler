@@ -1,0 +1,16 @@
+// Factorial computation in B-Minor
+// Demonstrates functions, recursion, conditionals, and integer types
+
+factorial: function integer ( n: integer ) = {
+    if (n <= 1) {
+        return 1;
+    } else {
+        return n * factorial(n - 1);
+    }
+}
+
+main: function void () = {
+    num: integer = 5;
+    result: integer = factorial(num);
+    print "Factorial of ", num, " is ", result, "\n";
+}

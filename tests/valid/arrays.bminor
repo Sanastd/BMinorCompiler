@@ -1,0 +1,24 @@
+// Arrays in B-Minor: 1D and 2D arrays, indexing, element assignment
+
+print_array: function void ( arr: array [] integer, length: integer ) = {
+    i: integer;
+    for (i = 0; i < length; i++) {
+        print "arr[", i, "] = ", arr[i], "\n";
+    }
+}
+
+main: function void () = {
+    // 1D array initialized
+    numbers: array [5] integer = {10, 20, 30, 40, 50};
+    
+    // Modify array element
+    numbers[2] = 99;
+    
+    // 2D array declaration
+    matrix: array [3] array [3] integer;
+    
+    val: integer = numbers[0] + numbers[1] * numbers[2];
+    print "Computed val: ", val, "\n";
+    
+    print_array(numbers, 5);
+}

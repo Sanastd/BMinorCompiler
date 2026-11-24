@@ -1,0 +1,36 @@
+// Control flow in B-Minor: loops, nested branches, precedence, and logic
+
+is_prime: function boolean ( n: integer ) = {
+    if (n <= 1) {
+        return false;
+    }
+    
+    i: integer;
+    for (i = 2; i * i <= n; i++) {
+        if (n % i == 0) {
+            return false;
+        }
+    }
+    return true;
+}
+
+find_primes: function void ( limit: integer ) = {
+    count: integer = 0;
+    num: integer = 2;
+    
+    while (num < limit) {
+        if (is_prime(num)) {
+            print num, " is prime\n";
+            count++;
+        } else {
+            // Complex expression checking operator precedence:
+            // ^ (exponentiation right-associative) > * > + > == > && > ||
+            flag: boolean = (num ^ 2 > 10) && (num % 2 == 0) || false;
+            if (flag) {
+                print num, " is composite\n";
+            }
+        }
+        num++;
+    }
+    print "Total primes found: ", count, "\n";
+}

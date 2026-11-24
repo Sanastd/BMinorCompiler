@@ -1,0 +1,38 @@
+// Syntax error test file
+// Tests Panic-Mode syntax error recovery across declarations and statements
+
+// Error 1: Missing type in declaration
+bad_decl: = 10;
+
+// Valid declaration to verify declaration synchronization
+good_var1: integer = 20;
+
+// Error 2: Missing semicolon in variable declaration
+bad_semi: integer = 30
+
+// Valid declaration following missing semicolon
+good_var2: integer = 40;
+
+// Function with multiple syntax errors inside body
+test_sync: function void () = {
+    // Error 3: Missing right parenthesis in condition
+    if (x > 10 {
+        print "x is large\n";
+    }
+
+    // Statement synchronization should recover here:
+    recovered_stmt: integer = 50;
+
+    // Error 4: Malformed for loop header
+    for (i = 0 i < 10; i++) {
+        print i;
+    }
+
+    // Another recovered statement
+    final_var: integer = 999;
+}
+
+// Valid function to verify recovery after function definition
+another_good_func: function integer () = {
+    return 42;
+}
