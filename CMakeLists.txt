@@ -19,3 +19,6 @@ add_library(bminor_frontend STATIC
     src/ANSIRenderer.cpp
     src/HTMLRenderer.cpp
 )
+
+add_executable(bminor_cc src/main.cpp)
+target_link_libraries(bminor_cc PRIVATE bminor_frontend)
