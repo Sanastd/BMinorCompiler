@@ -1,4 +1,0 @@
-/Users/sana/Desktop/7/compiler/BMinorCompiler/build/CMakeFiles/bminor_frontend.dir
-/Users/sana/Desktop/7/compiler/BMinorCompiler/build/CMakeFiles/bminor_cc.dir
-/Users/sana/Desktop/7/compiler/BMinorCompiler/build/CMakeFiles/edit_cache.dir
-/Users/sana/Desktop/7/compiler/BMinorCompiler/build/CMakeFiles/rebuild_cache.dir

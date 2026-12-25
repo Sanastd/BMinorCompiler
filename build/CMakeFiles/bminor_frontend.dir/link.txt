@@ -1,2 +1,0 @@
-/usr/bin/ar qc libbminor_frontend.a CMakeFiles/bminor_frontend.dir/src/Diagnostics.cpp.o CMakeFiles/bminor_frontend.dir/src/Token.cpp.o CMakeFiles/bminor_frontend.dir/src/Lexer.cpp.o CMakeFiles/bminor_frontend.dir/src/AST.cpp.o CMakeFiles/bminor_frontend.dir/src/ASTPrinter.cpp.o CMakeFiles/bminor_frontend.dir/src/Parser.cpp.o CMakeFiles/bminor_frontend.dir/src/SyntaxHighlighter.cpp.o CMakeFiles/bminor_frontend.dir/src/ANSIRenderer.cpp.o CMakeFiles/bminor_frontend.dir/src/HTMLRenderer.cpp.o CMakeFiles/bminor_frontend.dir/src/TypeInfo.cpp.o
-/usr/bin/ranlib libbminor_frontend.a
