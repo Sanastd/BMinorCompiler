@@ -1,0 +1,28 @@
+// Invalid Phase 2 test: undefined symbols, duplicate declarations, signature mismatch
+
+g_dup: integer = 1;
+g_dup: integer = 2; // Error: duplicate global variable
+
+conflict_name: integer = 10;
+conflict_name: function void () = { // Error: conflicts with global variable
+    return;
+}
+
+// Prototype vs definition signature mismatch
+mismatch_fn: function integer ( a: integer, b: boolean );
+mismatch_fn: function string ( a: integer, b: boolean ) = { // Error: signature mismatch
+    return "wrong";
+}
+
+// Duplicate function definition
+dup_fn: function void () = { return; }
+dup_fn: function void () = { return; } // Error: duplicate function definition
+
+test_scope: function void ( p: integer, p: integer ) = { // Error: duplicate parameter
+    local_a: integer = 5;
+    local_a: boolean = true; // Error: duplicate local variable in same scope
+
+    // Undefined variable & undefined function
+    y: integer = unknown_var + 1;
+    unknown_func(local_a, y);
+}

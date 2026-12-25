@@ -1,0 +1,36 @@
+// Valid Phase 2 test: forward function calls, prototypes, mutual recursion, globals
+
+base_offset: integer = 10;
+
+// Forward prototype declarations
+is_even: function boolean ( n: integer );
+is_odd: function boolean ( n: integer );
+
+// Calls helper defined later in the file (resolved in Pass 1)
+main: function integer () = {
+    val: integer = add_offset(4);
+    e: boolean = is_even(val);
+    o: boolean = is_odd(val);
+    if (e && !o) {
+        print "Even: ", val, "\n";
+    }
+    return val;
+}
+
+add_offset: function integer ( x: integer ) = {
+    return x + base_offset;
+}
+
+is_even: function boolean ( n: integer ) = {
+    if (n == 0) {
+        return true;
+    }
+    return is_odd(n - 1);
+}
+
+is_odd: function boolean ( n: integer ) = {
+    if (n == 0) {
+        return false;
+    }
+    return is_even(n - 1);
+}

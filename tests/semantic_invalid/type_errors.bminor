@@ -1,0 +1,71 @@
+// Invalid Phase 2 test: strict type checking across all B-Minor constructs
+
+add: function integer ( a: integer, b: integer ) = {
+    return a + b;
+}
+
+noop: function void () = {
+    return 42; // Error: void function returning a value
+}
+
+bad_return: function integer () = {
+    return "not an int"; // Error: return type mismatch
+}
+
+missing_return_val: function boolean () = {
+    return; // Error: non-void function returning nothing
+}
+
+check_all_types: function void () = {
+    i: integer = 10;
+    b: boolean = true;
+    s: string = "hello";
+    arr1: array [3] integer = {1, 2, 3};
+    arr2: array [3] integer = {4, 5, 6};
+
+    // 1. Arithmetic on non-integers
+    e1: integer = s + i;
+    e2: integer = b * 2;
+
+    // 2. Logical on non-booleans
+    e3: boolean = i && b;
+    e4: boolean = !i;
+
+    // 3. Ordering on non-integers
+    e5: boolean = b < true;
+    e6: boolean = s <= "world";
+
+    // 4. Equality on arrays / void / mismatched types
+    e7: boolean = (arr1 == arr2);
+    e8: boolean = (i == b);
+
+    // 5. Assignment type mismatch & invalid lvalue
+    i = "text";
+    5 = 10;
+
+    // 6. Function call errors (wrong arg count & wrong arg type)
+    c1: integer = add(1);
+    c2: integer = add(1, "two");
+
+    // 7. Control flow non-boolean conditions
+    if (i) {
+        print i;
+    }
+    while (s) {
+        print s;
+    }
+    for (i = 0; i + 1; i++) {
+        print i;
+    }
+
+    // 8. Array indexing with non-integer & indexing non-array
+    v1: integer = arr1["zero"];
+    v2: integer = i[0];
+
+    // 9. Print non-printable value (array / void)
+    print arr1, noop();
+
+    // 10. Cascading error suppression check: unknown_x should emit only Undefined, not arithmetic error
+    casc: integer = (unknown_x + 5) * 2;
+    print e1, e2, e3, e4, e5, e6, e7, e8, c1, c2, v1, v2, casc;
+}

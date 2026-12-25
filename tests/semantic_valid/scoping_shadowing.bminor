@@ -1,0 +1,27 @@
+// Valid Phase 2 test: nested blocks, shadowing (warning, not error), reference separation
+
+global_x: integer = 100;
+
+demo_scopes: function integer ( x: integer ) = {
+    sum: integer = x + global_x;
+
+    if (x > 0) {
+        // Shadows parameter 'x' with a different type (string)
+        x: string = "inner";
+        print x, "\n";
+        {
+            // Shadows inner 'x' again with boolean
+            x: boolean = true;
+            if (x) {
+                sum = sum + 1;
+            }
+        }
+        // Still refers to string 'x' here
+        if (x == "inner") {
+            sum = sum + 2;
+        }
+    }
+
+    // Back in function scope: refers to parameter 'x' (integer)
+    return sum + x;
+}

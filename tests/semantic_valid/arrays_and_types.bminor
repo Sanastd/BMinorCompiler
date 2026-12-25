@@ -1,0 +1,24 @@
+// Valid Phase 2 test: 1D/2D arrays, strict equality, indexing, auto type inference
+
+sum_row: function integer ( row: array [] integer, len: integer ) = {
+    total: integer = 0;
+    i: integer;
+    for (i = 0; i < len; i++) {
+        total = total + row[i];
+    }
+    return total;
+}
+
+main: function void () = {
+    nums: array [4] integer = {1, 2, 3, 4};
+    grid: array [2] array [2] integer = {{10, 20}, {30, 40}};
+
+    inferred_int: auto = nums[0] + grid[1][0];
+    inferred_bool: auto = (inferred_int == 31) && ("abc" != "xyz") && ('a' == 'a') && (true == true);
+    inferred_str: auto = "ok";
+
+    s: integer = sum_row(nums, 4);
+    if (inferred_bool && s > 0) {
+        print inferred_str, " ", s, "\n";
+    }
+}

@@ -1,0 +1,21 @@
+// Phase 2 test: Warnings (shadowing, use-before-initialization) and Info (unused variable)
+
+outer_val: integer = 10;
+
+test_diagnostics: function integer () = {
+    // Info: unused local variable
+    never_used: integer = 99;
+
+    // Warning: use before initialization
+    uninit_var: integer;
+    x: integer = uninit_var + 1;
+
+    // Warning: shadowing outer global variable 'outer_val'
+    outer_val: integer = 20;
+
+    // Later initialization via assignment works cleanly
+    init_later: integer;
+    init_later = 5;
+
+    return x + outer_val + init_later;
+}
