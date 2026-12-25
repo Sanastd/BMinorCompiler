@@ -1,0 +1,68 @@
+[
+{
+  "directory": "/Users/sana/Desktop/7/compiler/BMinorCompiler/build",
+  "command": "/usr/bin/clang++  -I/Users/sana/Desktop/7/compiler/BMinorCompiler/include -g -std=c++17 -arch arm64 -Wall -Wextra -Wpedantic -o CMakeFiles/bminor_frontend.dir/src/Diagnostics.cpp.o -c /Users/sana/Desktop/7/compiler/BMinorCompiler/src/Diagnostics.cpp",
+  "file": "/Users/sana/Desktop/7/compiler/BMinorCompiler/src/Diagnostics.cpp",
+  "output": "CMakeFiles/bminor_frontend.dir/src/Diagnostics.cpp.o"
+},
+{
+  "directory": "/Users/sana/Desktop/7/compiler/BMinorCompiler/build",
+  "command": "/usr/bin/clang++  -I/Users/sana/Desktop/7/compiler/BMinorCompiler/include -g -std=c++17 -arch arm64 -Wall -Wextra -Wpedantic -o CMakeFiles/bminor_frontend.dir/src/Token.cpp.o -c /Users/sana/Desktop/7/compiler/BMinorCompiler/src/Token.cpp",
+  "file": "/Users/sana/Desktop/7/compiler/BMinorCompiler/src/Token.cpp",
+  "output": "CMakeFiles/bminor_frontend.dir/src/Token.cpp.o"
+},
+{
+  "directory": "/Users/sana/Desktop/7/compiler/BMinorCompiler/build",
+  "command": "/usr/bin/clang++  -I/Users/sana/Desktop/7/compiler/BMinorCompiler/include -g -std=c++17 -arch arm64 -Wall -Wextra -Wpedantic -o CMakeFiles/bminor_frontend.dir/src/Lexer.cpp.o -c /Users/sana/Desktop/7/compiler/BMinorCompiler/src/Lexer.cpp",
+  "file": "/Users/sana/Desktop/7/compiler/BMinorCompiler/src/Lexer.cpp",
+  "output": "CMakeFiles/bminor_frontend.dir/src/Lexer.cpp.o"
+},
+{
+  "directory": "/Users/sana/Desktop/7/compiler/BMinorCompiler/build",
+  "command": "/usr/bin/clang++  -I/Users/sana/Desktop/7/compiler/BMinorCompiler/include -g -std=c++17 -arch arm64 -Wall -Wextra -Wpedantic -o CMakeFiles/bminor_frontend.dir/src/AST.cpp.o -c /Users/sana/Desktop/7/compiler/BMinorCompiler/src/AST.cpp",
+  "file": "/Users/sana/Desktop/7/compiler/BMinorCompiler/src/AST.cpp",
+  "output": "CMakeFiles/bminor_frontend.dir/src/AST.cpp.o"
+},
+{
+  "directory": "/Users/sana/Desktop/7/compiler/BMinorCompiler/build",
+  "command": "/usr/bin/clang++  -I/Users/sana/Desktop/7/compiler/BMinorCompiler/include -g -std=c++17 -arch arm64 -Wall -Wextra -Wpedantic -o CMakeFiles/bminor_frontend.dir/src/ASTPrinter.cpp.o -c /Users/sana/Desktop/7/compiler/BMinorCompiler/src/ASTPrinter.cpp",
+  "file": "/Users/sana/Desktop/7/compiler/BMinorCompiler/src/ASTPrinter.cpp",
+  "output": "CMakeFiles/bminor_frontend.dir/src/ASTPrinter.cpp.o"
+},
+{
+  "directory": "/Users/sana/Desktop/7/compiler/BMinorCompiler/build",
+  "command": "/usr/bin/clang++  -I/Users/sana/Desktop/7/compiler/BMinorCompiler/include -g -std=c++17 -arch arm64 -Wall -Wextra -Wpedantic -o CMakeFiles/bminor_frontend.dir/src/Parser.cpp.o -c /Users/sana/Desktop/7/compiler/BMinorCompiler/src/Parser.cpp",
+  "file": "/Users/sana/Desktop/7/compiler/BMinorCompiler/src/Parser.cpp",
+  "output": "CMakeFiles/bminor_frontend.dir/src/Parser.cpp.o"
+},
+{
+  "directory": "/Users/sana/Desktop/7/compiler/BMinorCompiler/build",
+  "command": "/usr/bin/clang++  -I/Users/sana/Desktop/7/compiler/BMinorCompiler/include -g -std=c++17 -arch arm64 -Wall -Wextra -Wpedantic -o CMakeFiles/bminor_frontend.dir/src/SyntaxHighlighter.cpp.o -c /Users/sana/Desktop/7/compiler/BMinorCompiler/src/SyntaxHighlighter.cpp",
+  "file": "/Users/sana/Desktop/7/compiler/BMinorCompiler/src/SyntaxHighlighter.cpp",
+  "output": "CMakeFiles/bminor_frontend.dir/src/SyntaxHighlighter.cpp.o"
+},
+{
+  "directory": "/Users/sana/Desktop/7/compiler/BMinorCompiler/build",
+  "command": "/usr/bin/clang++  -I/Users/sana/Desktop/7/compiler/BMinorCompiler/include -g -std=c++17 -arch arm64 -Wall -Wextra -Wpedantic -o CMakeFiles/bminor_frontend.dir/src/ANSIRenderer.cpp.o -c /Users/sana/Desktop/7/compiler/BMinorCompiler/src/ANSIRenderer.cpp",
+  "file": "/Users/sana/Desktop/7/compiler/BMinorCompiler/src/ANSIRenderer.cpp",
+  "output": "CMakeFiles/bminor_frontend.dir/src/ANSIRenderer.cpp.o"
+},
+{
+  "directory": "/Users/sana/Desktop/7/compiler/BMinorCompiler/build",
+  "command": "/usr/bin/clang++  -I/Users/sana/Desktop/7/compiler/BMinorCompiler/include -g -std=c++17 -arch arm64 -Wall -Wextra -Wpedantic -o CMakeFiles/bminor_frontend.dir/src/HTMLRenderer.cpp.o -c /Users/sana/Desktop/7/compiler/BMinorCompiler/src/HTMLRenderer.cpp",
+  "file": "/Users/sana/Desktop/7/compiler/BMinorCompiler/src/HTMLRenderer.cpp",
+  "output": "CMakeFiles/bminor_frontend.dir/src/HTMLRenderer.cpp.o"
+},
+{
+  "directory": "/Users/sana/Desktop/7/compiler/BMinorCompiler/build",
+  "command": "/usr/bin/clang++  -I/Users/sana/Desktop/7/compiler/BMinorCompiler/include -g -std=c++17 -arch arm64 -Wall -Wextra -Wpedantic -o CMakeFiles/bminor_frontend.dir/src/TypeInfo.cpp.o -c /Users/sana/Desktop/7/compiler/BMinorCompiler/src/TypeInfo.cpp",
+  "file": "/Users/sana/Desktop/7/compiler/BMinorCompiler/src/TypeInfo.cpp",
+  "output": "CMakeFiles/bminor_frontend.dir/src/TypeInfo.cpp.o"
+},
+{
+  "directory": "/Users/sana/Desktop/7/compiler/BMinorCompiler/build",
+  "command": "/usr/bin/clang++  -I/Users/sana/Desktop/7/compiler/BMinorCompiler/include -g -std=c++17 -arch arm64 -Wall -Wextra -Wpedantic -o CMakeFiles/bminor_cc.dir/src/main.cpp.o -c /Users/sana/Desktop/7/compiler/BMinorCompiler/src/main.cpp",
+  "file": "/Users/sana/Desktop/7/compiler/BMinorCompiler/src/main.cpp",
+  "output": "CMakeFiles/bminor_cc.dir/src/main.cpp.o"
+}
+]

@@ -11,7 +11,8 @@ SRCS = src/Diagnostics.cpp \
        src/SyntaxHighlighter.cpp \
        src/ANSIRenderer.cpp \
        src/HTMLRenderer.cpp \
-       src/main.cpp
+       src/main.cpp \
+       src/TypeInfo.cpp
 
 OBJS = $(SRCS:.cpp=.o)
 TARGET = bminor_cc

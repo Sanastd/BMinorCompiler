@@ -18,6 +18,7 @@ add_library(bminor_frontend STATIC
     src/SyntaxHighlighter.cpp
     src/ANSIRenderer.cpp
     src/HTMLRenderer.cpp
+    src/TypeInfo.cpp
 )
 
 add_executable(bminor_cc src/main.cpp)
