@@ -12,7 +12,8 @@ namespace bminor {
 
 // Forward declarations
 class ASTVisitor;
-struct TypeInfo; // Reserved for Phase 2 Semantic Analysis
+struct TypeInfo; // Phase 2 Semantic Analysis
+struct Symbol;   // Phase 2 Symbol Table
 
 class ASTNode;
 class Stmt;
@@ -85,13 +86,23 @@ public:
 class ASTNode {
 public:
     SourceLocation loc;
-    size_t tokenIndex{0};                             // Index in full token stream
-    std::shared_ptr<TypeInfo> typeAnnotation{nullptr}; // Reserved for Phase 2
-    void* customAnnotation{nullptr};                  // Reserved for Phase 2/3
+    SourceLocation endLoc;
+    size_t tokenIndex{0};                              // Index in full token stream
+    std::shared_ptr<TypeInfo> typeAnnotation{nullptr}; // Populated in Phase 2
+    Symbol* resolvedSymbol{nullptr};                   // Populated in Phase 2
+    void* customAnnotation{nullptr};                   // Reserved for Phase 2/3
 
     explicit ASTNode(SourceLocation l, size_t tIdx = 0)
-        : loc(std::move(l)), tokenIndex(tIdx) {}
+        : loc(l), endLoc(std::move(l)), tokenIndex(tIdx) {}
     virtual ~ASTNode() = default;
+
+    SourceSpan span() const {
+        return SourceSpan(loc, endLoc.line > 0 ? endLoc : loc);
+    }
+
+    void setEndLoc(SourceLocation e) {
+        endLoc = std::move(e);
+    }
 
     virtual void accept(ASTVisitor& visitor) = 0;
 };
@@ -139,7 +150,7 @@ public:
 
     // For FUNCTION:
     std::shared_ptr<TypeNode> returnType;
-    std::vector<std::unique_ptr<Param>> params;
+    std::vector<std::shared_ptr<Param>> params;
 
     explicit TypeNode(TypeKind k, SourceLocation l)
         : ASTNode(std::move(l)), kind(k) {}
@@ -149,8 +160,8 @@ public:
     }
 
     static std::shared_ptr<TypeNode> createArray(std::shared_ptr<TypeNode> elemType,
-                                                std::unique_ptr<Expr> size,
-                                                SourceLocation l) {
+                                                 std::unique_ptr<Expr> size,
+                                                 SourceLocation l) {
         auto node = std::make_shared<TypeNode>(TypeKind::ARRAY, std::move(l));
         node->elementType = std::move(elemType);
         node->sizeExpr = std::move(size);
@@ -158,8 +169,8 @@ public:
     }
 
     static std::shared_ptr<TypeNode> createFunction(std::shared_ptr<TypeNode> retType,
-                                                   std::vector<std::unique_ptr<Param>> parameters,
-                                                   SourceLocation l) {
+                                                    std::vector<std::shared_ptr<Param>> parameters,
+                                                    SourceLocation l) {
         auto node = std::make_shared<TypeNode>(TypeKind::FUNCTION, std::move(l));
         node->returnType = std::move(retType);
         node->params = std::move(parameters);
@@ -178,7 +189,11 @@ public:
     std::string name;
 
     Identifier(std::string n, SourceLocation l, size_t tIdx = 0)
-        : Expr(std::move(l), tIdx), name(std::move(n)) {}
+        : Expr(std::move(l), tIdx), name(std::move(n)) {
+        if (!name.empty()) {
+            endLoc = SourceLocation::advanceColumns(loc, name.size() - 1);
+        }
+    }
 
     void accept(ASTVisitor& visitor) override { visitor.visit(*this); }
 };
@@ -189,7 +204,11 @@ public:
     std::string rawLexeme;
 
     IntLiteral(int64_t val, std::string raw, SourceLocation l, size_t tIdx = 0)
-        : Expr(std::move(l), tIdx), value(val), rawLexeme(std::move(raw)) {}
+        : Expr(std::move(l), tIdx), value(val), rawLexeme(std::move(raw)) {
+        if (!rawLexeme.empty()) {
+            endLoc = SourceLocation::advanceColumns(loc, rawLexeme.size() - 1);
+        }
+    }
 
     void accept(ASTVisitor& visitor) override { visitor.visit(*this); }
 };
@@ -199,7 +218,10 @@ public:
     bool value{false};
 
     BoolLiteral(bool val, SourceLocation l, size_t tIdx = 0)
-        : Expr(std::move(l), tIdx), value(val) {}
+        : Expr(std::move(l), tIdx), value(val) {
+        size_t len = value ? 4 : 5;
+        endLoc = SourceLocation::advanceColumns(loc, len - 1);
+    }
 
     void accept(ASTVisitor& visitor) override { visitor.visit(*this); }
 };
@@ -210,7 +232,11 @@ public:
     std::string rawLexeme;
 
     CharLiteral(char val, std::string raw, SourceLocation l, size_t tIdx = 0)
-        : Expr(std::move(l), tIdx), value(val), rawLexeme(std::move(raw)) {}
+        : Expr(std::move(l), tIdx), value(val), rawLexeme(std::move(raw)) {
+        if (!rawLexeme.empty()) {
+            endLoc = SourceLocation::advanceColumns(loc, rawLexeme.size() - 1);
+        }
+    }
 
     void accept(ASTVisitor& visitor) override { visitor.visit(*this); }
 };
@@ -221,7 +247,11 @@ public:
     std::string rawLexeme;
 
     StringLiteral(std::string val, std::string raw, SourceLocation l, size_t tIdx = 0)
-        : Expr(std::move(l), tIdx), value(std::move(val)), rawLexeme(std::move(raw)) {}
+        : Expr(std::move(l), tIdx), value(std::move(val)), rawLexeme(std::move(raw)) {
+        if (!rawLexeme.empty()) {
+            endLoc = SourceLocation::advanceColumns(loc, rawLexeme.size() - 1);
+        }
+    }
 
     void accept(ASTVisitor& visitor) override { visitor.visit(*this); }
 };
@@ -233,9 +263,12 @@ class AssignExpr : public Expr {
 public:
     std::unique_ptr<Expr> lhs;
     std::unique_ptr<Expr> rhs;
+    SourceLocation opLoc;
 
     AssignExpr(std::unique_ptr<Expr> left, std::unique_ptr<Expr> right, SourceLocation l, size_t tIdx = 0)
-        : Expr(std::move(l), tIdx), lhs(std::move(left)), rhs(std::move(right)) {}
+        : Expr(left ? left->loc : l, tIdx), lhs(std::move(left)), rhs(std::move(right)), opLoc(std::move(l)) {
+        if (rhs) endLoc = rhs->endLoc;
+    }
 
     void accept(ASTVisitor& visitor) override { visitor.visit(*this); }
 };
@@ -245,9 +278,12 @@ public:
     TokenType op;
     std::unique_ptr<Expr> lhs;
     std::unique_ptr<Expr> rhs;
+    SourceLocation opLoc;
 
     BinaryExpr(TokenType o, std::unique_ptr<Expr> left, std::unique_ptr<Expr> right, SourceLocation l, size_t tIdx = 0)
-        : Expr(std::move(l), tIdx), op(o), lhs(std::move(left)), rhs(std::move(right)) {}
+        : Expr(left ? left->loc : l, tIdx), op(o), lhs(std::move(left)), rhs(std::move(right)), opLoc(std::move(l)) {
+        if (rhs) endLoc = rhs->endLoc;
+    }
 
     void accept(ASTVisitor& visitor) override { visitor.visit(*this); }
 };
@@ -258,7 +294,9 @@ public:
     std::unique_ptr<Expr> operand;
 
     UnaryExpr(TokenType o, std::unique_ptr<Expr> opnd, SourceLocation l, size_t tIdx = 0)
-        : Expr(std::move(l), tIdx), op(o), operand(std::move(opnd)) {}
+        : Expr(std::move(l), tIdx), op(o), operand(std::move(opnd)) {
+        if (operand) endLoc = operand->endLoc;
+    }
 
     void accept(ASTVisitor& visitor) override { visitor.visit(*this); }
 };
@@ -267,9 +305,12 @@ class PostfixExpr : public Expr {
 public:
     TokenType op;
     std::unique_ptr<Expr> operand;
+    SourceLocation opLoc;
 
     PostfixExpr(TokenType o, std::unique_ptr<Expr> opnd, SourceLocation l, size_t tIdx = 0)
-        : Expr(std::move(l), tIdx), op(o), operand(std::move(opnd)) {}
+        : Expr(opnd ? opnd->loc : l, tIdx), op(o), operand(std::move(opnd)), opLoc(l) {
+        endLoc = SourceLocation::advanceColumns(opLoc, 1); // ++ or -- has length 2
+    }
 
     void accept(ASTVisitor& visitor) override { visitor.visit(*this); }
 };
@@ -278,9 +319,11 @@ class CallExpr : public Expr {
 public:
     std::unique_ptr<Expr> callee;
     std::vector<std::unique_ptr<Expr>> args;
+    SourceLocation openParenLoc;
+    std::vector<SourceLocation> commaLocs;
 
     CallExpr(std::unique_ptr<Expr> cl, std::vector<std::unique_ptr<Expr>> arguments, SourceLocation l, size_t tIdx = 0)
-        : Expr(std::move(l), tIdx), callee(std::move(cl)), args(std::move(arguments)) {}
+        : Expr(cl ? cl->loc : l, tIdx), callee(std::move(cl)), args(std::move(arguments)), openParenLoc(std::move(l)) {}
 
     void accept(ASTVisitor& visitor) override { visitor.visit(*this); }
 };
@@ -289,9 +332,10 @@ class ArrayIndexExpr : public Expr {
 public:
     std::unique_ptr<Expr> array;
     std::unique_ptr<Expr> index;
+    SourceLocation lbracketLoc;
 
     ArrayIndexExpr(std::unique_ptr<Expr> arr, std::unique_ptr<Expr> idx, SourceLocation l, size_t tIdx = 0)
-        : Expr(std::move(l), tIdx), array(std::move(arr)), index(std::move(idx)) {}
+        : Expr(arr ? arr->loc : l, tIdx), array(std::move(arr)), index(std::move(idx)), lbracketLoc(std::move(l)) {}
 
     void accept(ASTVisitor& visitor) override { visitor.visit(*this); }
 };
@@ -324,7 +368,9 @@ public:
     std::unique_ptr<Expr> expr; // May be null for empty ';' statement
 
     ExprStmt(std::unique_ptr<Expr> e, SourceLocation l, size_t tIdx = 0)
-        : Stmt(std::move(l), tIdx), expr(std::move(e)) {}
+        : Stmt(std::move(l), tIdx), expr(std::move(e)) {
+        if (expr) endLoc = expr->endLoc;
+    }
 
     void accept(ASTVisitor& visitor) override { visitor.visit(*this); }
 };
@@ -338,7 +384,10 @@ public:
     IfStmt(std::unique_ptr<Expr> cond, std::unique_ptr<Stmt> thenB,
            std::unique_ptr<Stmt> elseB, SourceLocation l, size_t tIdx = 0)
         : Stmt(std::move(l), tIdx), condition(std::move(cond)),
-          thenBranch(std::move(thenB)), elseBranch(std::move(elseB)) {}
+          thenBranch(std::move(thenB)), elseBranch(std::move(elseB)) {
+        if (elseBranch) endLoc = elseBranch->endLoc;
+        else if (thenBranch) endLoc = thenBranch->endLoc;
+    }
 
     void accept(ASTVisitor& visitor) override { visitor.visit(*this); }
 };
@@ -353,7 +402,9 @@ public:
     ForStmt(std::unique_ptr<Expr> i, std::unique_ptr<Expr> cond,
             std::unique_ptr<Expr> s, std::unique_ptr<Stmt> b, SourceLocation l, size_t tIdx = 0)
         : Stmt(std::move(l), tIdx), init(std::move(i)), condition(std::move(cond)),
-          step(std::move(s)), body(std::move(b)) {}
+          step(std::move(s)), body(std::move(b)) {
+        if (body) endLoc = body->endLoc;
+    }
 
     void accept(ASTVisitor& visitor) override { visitor.visit(*this); }
 };
@@ -364,7 +415,9 @@ public:
     std::unique_ptr<Stmt> body;
 
     WhileStmt(std::unique_ptr<Expr> cond, std::unique_ptr<Stmt> b, SourceLocation l, size_t tIdx = 0)
-        : Stmt(std::move(l), tIdx), condition(std::move(cond)), body(std::move(b)) {}
+        : Stmt(std::move(l), tIdx), condition(std::move(cond)), body(std::move(b)) {
+        if (body) endLoc = body->endLoc;
+    }
 
     void accept(ASTVisitor& visitor) override { visitor.visit(*this); }
 };
@@ -374,7 +427,9 @@ public:
     std::unique_ptr<Expr> expr; // May be null for void return
 
     ReturnStmt(std::unique_ptr<Expr> e, SourceLocation l, size_t tIdx = 0)
-        : Stmt(std::move(l), tIdx), expr(std::move(e)) {}
+        : Stmt(std::move(l), tIdx), expr(std::move(e)) {
+        if (expr) endLoc = expr->endLoc;
+    }
 
     void accept(ASTVisitor& visitor) override { visitor.visit(*this); }
 };
@@ -398,7 +453,9 @@ public:
     std::shared_ptr<TypeNode> type;
 
     Param(std::unique_ptr<Identifier> identifier, std::shared_ptr<TypeNode> t, SourceLocation l, size_t tIdx = 0)
-        : ASTNode(std::move(l), tIdx), id(std::move(identifier)), type(std::move(t)) {}
+        : ASTNode(std::move(l), tIdx), id(std::move(identifier)), type(std::move(t)) {
+        if (type) endLoc = type->endLoc;
+    }
 
     void accept(ASTVisitor& visitor) override { visitor.visit(*this); }
 };
@@ -412,7 +469,10 @@ public:
     VarDecl(std::unique_ptr<Identifier> identifier, std::shared_ptr<TypeNode> t,
             std::unique_ptr<Expr> initialization, SourceLocation l, size_t tIdx = 0)
         : Decl(std::move(l), tIdx), id(std::move(identifier)), type(std::move(t)),
-          init(std::move(initialization)) {}
+          init(std::move(initialization)) {
+        if (init) endLoc = init->endLoc;
+        else if (type) endLoc = type->endLoc;
+    }
 
     void accept(ASTVisitor& visitor) override { visitor.visit(*this); }
 };
@@ -420,15 +480,18 @@ public:
 class FuncDecl : public Decl {
 public:
     std::unique_ptr<Identifier> id;
-    std::shared_ptr<TypeNode> type;           // Function type (return type + param types)
-    std::vector<std::unique_ptr<Param>> params;
+    std::shared_ptr<TypeNode> type;           // Function type (retains return type + params)
+    std::vector<std::shared_ptr<Param>> params;
     std::unique_ptr<BlockStmt> body;          // Null if prototype
 
     FuncDecl(std::unique_ptr<Identifier> identifier, std::shared_ptr<TypeNode> t,
-             std::vector<std::unique_ptr<Param>> parameters,
+             std::vector<std::shared_ptr<Param>> parameters,
              std::unique_ptr<BlockStmt> functionBody, SourceLocation l, size_t tIdx = 0)
         : Decl(std::move(l), tIdx), id(std::move(identifier)), type(std::move(t)),
-          params(std::move(parameters)), body(std::move(functionBody)) {}
+          params(std::move(parameters)), body(std::move(functionBody)) {
+        if (body) endLoc = body->endLoc;
+        else if (type) endLoc = type->endLoc;
+    }
 
     bool isPrototype() const { return body == nullptr; }
 

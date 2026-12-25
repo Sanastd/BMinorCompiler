@@ -28,7 +28,9 @@ std::string TypeNode::toString() const {
 
         case TypeKind::ARRAY: {
             std::string result = "array [";
-            // If sizeExpr is present, we could serialize it or leave as [size]
+            if (auto* intLit = dynamic_cast<const IntLiteral*>(sizeExpr.get())) {
+                result += std::to_string(intLit->value);
+            }
             result += "] ";
             if (elementType) {
                 result += elementType->toString();

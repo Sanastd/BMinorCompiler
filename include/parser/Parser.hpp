@@ -31,9 +31,12 @@ private:
     bool match(TokenType type);
     const Token& consume(TokenType type, const std::string& errorMessage);
 
+    static size_t tokenLength(const Token& tok);
+    static SourceLocation tokenEndLoc(const Token& tok);
+
     // Parsing methods
     std::unique_ptr<Decl> parseDeclaration();
-    std::unique_ptr<Param> parseParam();
+    std::shared_ptr<Param> parseParam();
     std::shared_ptr<TypeNode> parseType();
 
     std::unique_ptr<Stmt> parseStatement();
