@@ -21,6 +21,7 @@ add_library(bminor_frontend STATIC
     src/TypeInfo.cpp
     src/SymbolTable.cpp
     src/SemanticAnalyzer.cpp
+    src/IntelliSenseEngine.cpp
 )
 
 add_executable(bminor_cc src/main.cpp)

@@ -13,8 +13,9 @@ SRCS = src/Diagnostics.cpp \
        src/HTMLRenderer.cpp \
        src/main.cpp \
        src/TypeInfo.cpp \
-       src/SymbolTable.cpp\
-       src/SemanticAnalyzer.cpp
+       src/SymbolTable.cpp \
+       src/SemanticAnalyzer.cpp \
+       src/IntelliSenseEngine.cpp
 
 OBJS = $(SRCS:.cpp=.o)
 TARGET = bminor_cc
