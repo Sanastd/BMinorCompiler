@@ -1,0 +1,13 @@
+// IntelliSense Test 1: Incomplete code prefix completion & lexical scope isolation
+
+other_fn: function void () = {
+    res_out_of_scope: integer = 999;
+    print res_out_of_scope;
+}
+
+target_fn: function integer ( res_param: integer ) = {
+    result: integer = 42;
+    res_helper: string = "ok";
+    res
+    res_declared_later: integer = 100;
+}

@@ -1,0 +1,12 @@
+// IntelliSense Test 3: Function argument type-aware completion (incomplete call)
+
+format_entry: function void ( id: integer, label: string, active: boolean ) = {
+    print id, label, active;
+}
+
+caller: function void () = {
+    count_int: integer = 7;
+    title_str: string = "item";
+    flag_bool: boolean = true;
+    format_entry(count_int, 
+}

@@ -1,0 +1,14 @@
+// IntelliSense Test 4: Scope-exact hover resolution on shadowed variables & functions
+
+compute: function integer ( v: integer ) = {
+    return v * 2;
+}
+
+main: function void () = {
+    x: integer = 10;
+    if (x > 5) {
+        x: string = "shadowed";
+        print x;
+    }
+    print x, compute(x);
+}

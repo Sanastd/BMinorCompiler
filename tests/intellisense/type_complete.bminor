@@ -1,0 +1,6 @@
+// IntelliSense Test 2: Type-context completion after ':'
+
+demo: function void () = {
+    a: 
+    b: in
+}
