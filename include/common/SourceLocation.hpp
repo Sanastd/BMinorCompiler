@@ -23,6 +23,26 @@ struct SourceLocation {
         return filename + ":" + std::to_string(line) + ":" + std::to_string(column);
     }
 
+    bool isBefore(size_t l, size_t c) const {
+        return line < l || (line == l && column < c);
+    }
+
+    bool isBeforeOrAt(size_t l, size_t c) const {
+        return line < l || (line == l && column <= c);
+    }
+
+    bool isAfter(size_t l, size_t c) const {
+        return line > l || (line == l && column > c);
+    }
+
+    bool isAfterOrAt(size_t l, size_t c) const {
+        return line > l || (line == l && column >= c);
+    }
+
+    static SourceLocation advanceColumns(const SourceLocation& loc, size_t cols) {
+        return SourceLocation(loc.filename, loc.line, loc.column + cols, loc.byteOffset + cols);
+    }
+
     bool operator==(const SourceLocation& other) const {
         return line == other.line && column == other.column &&
                byteOffset == other.byteOffset && filename == other.filename;
@@ -44,6 +64,26 @@ struct SourceSpan {
 
     SourceSpan() = default;
     SourceSpan(SourceLocation s, SourceLocation e) : start(std::move(s)), end(std::move(e)) {}
+
+    bool isValid() const {
+        return start.line > 0 && end.line > 0 && !end.isBefore(start.line, start.column);
+    }
+
+    /// Inclusive containment check for 1-indexed (line, column)
+    bool contains(size_t line, size_t column) const {
+        if (!isValid()) return false;
+        return start.isBeforeOrAt(line, column) && end.isAfterOrAt(line, column);
+    }
+
+    bool contains(const SourceLocation& loc) const {
+        return contains(loc.line, loc.column);
+    }
+
+    /// Half-open containment [start, end)
+    bool containsExclusiveEnd(size_t line, size_t column) const {
+        if (!isValid()) return false;
+        return start.isBeforeOrAt(line, column) && end.isAfter(line, column);
+    }
 };
 
 } // namespace bminor

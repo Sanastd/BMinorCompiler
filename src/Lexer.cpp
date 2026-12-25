@@ -190,14 +190,14 @@ Token Lexer::scanNextToken() {
             if (match('&')) {
                 return Token(TokenType::LOGICAL_AND, "&&", startLoc);
             }
-            m_diag.error(startLoc, "Unrecognized token '&'; did you mean '&&'?");
+            m_diag.error(startLoc, "Unrecognized token '&'; did you mean '&&'?", 1, DiagnosticPhase::Lexer);
             return Token(TokenType::INVALID, "&", startLoc);
 
         case '|':
             if (match('|')) {
                 return Token(TokenType::LOGICAL_OR, "||", startLoc);
             }
-            m_diag.error(startLoc, "Unrecognized token '|'; did you mean '||'?");
+            m_diag.error(startLoc, "Unrecognized token '|'; did you mean '||'?", 1, DiagnosticPhase::Lexer);
             return Token(TokenType::INVALID, "|", startLoc);
 
         // Delimiters
@@ -213,7 +213,8 @@ Token Lexer::scanNextToken() {
 
         default:
             std::string badLexeme = m_source.substr(startOffset, m_cursor - startOffset);
-            m_diag.error(startLoc, "Unrecognized character '" + badLexeme + "'");
+            m_diag.error(startLoc, "Unrecognized character '" + badLexeme + "'",
+                         badLexeme.size(), DiagnosticPhase::Lexer);
             return Token(TokenType::INVALID, badLexeme, startLoc);
     }
 }
@@ -273,8 +274,8 @@ Token Lexer::scanString() {
         char c = peek();
         if (c == '\n' || c == '\r') {
             // Unterminated string literal before newline
-            m_diag.error(startLoc, "Unterminated string literal");
             std::string lexeme = m_source.substr(startOffset, m_cursor - startOffset);
+            m_diag.error(startLoc, "Unterminated string literal", lexeme.size(), DiagnosticPhase::Lexer);
             return Token(TokenType::INVALID, std::move(lexeme), startLoc);
         }
 
@@ -291,8 +292,8 @@ Token Lexer::scanString() {
     }
 
     // Unterminated string literal at EOF
-    m_diag.error(startLoc, "Unterminated string literal at end of file");
     std::string lexeme = m_source.substr(startOffset, m_cursor - startOffset);
+    m_diag.error(startLoc, "Unterminated string literal at end of file", lexeme.size(), DiagnosticPhase::Lexer);
     return Token(TokenType::INVALID, std::move(lexeme), startLoc);
 }
 
@@ -304,7 +305,7 @@ Token Lexer::scanChar() {
 
     if (peek() == '\'') {
         advance(); // consume closing '\''
-        m_diag.error(startLoc, "Empty character literal");
+        m_diag.error(startLoc, "Empty character literal", 2, DiagnosticPhase::Lexer);
         return Token(TokenType::INVALID, "''", startLoc);
     }
 
@@ -314,8 +315,8 @@ Token Lexer::scanChar() {
     while (!isAtEnd()) {
         char c = peek();
         if (c == '\n' || c == '\r') {
-            m_diag.error(startLoc, "Unterminated character literal");
             std::string lexeme = m_source.substr(startOffset, m_cursor - startOffset);
+            m_diag.error(startLoc, "Unterminated character literal", lexeme.size(), DiagnosticPhase::Lexer);
             return Token(TokenType::INVALID, std::move(lexeme), startLoc);
         }
 
@@ -328,8 +329,8 @@ Token Lexer::scanChar() {
         } else if (c == '\'') {
             // Closing quote
             if (charCount > 1) {
-                m_diag.error(startLoc, "Multi-character character literal");
                 std::string lexeme = m_source.substr(startOffset, m_cursor - startOffset);
+                m_diag.error(startLoc, "Multi-character character literal", lexeme.size(), DiagnosticPhase::Lexer);
                 return Token(TokenType::INVALID, std::move(lexeme), startLoc);
             }
             std::string lexeme = m_source.substr(startOffset, m_cursor - startOffset);
@@ -339,8 +340,8 @@ Token Lexer::scanChar() {
         }
     }
 
-    m_diag.error(startLoc, "Unterminated character literal at end of file");
     std::string lexeme = m_source.substr(startOffset, m_cursor - startOffset);
+    m_diag.error(startLoc, "Unterminated character literal at end of file", lexeme.size(), DiagnosticPhase::Lexer);
     return Token(TokenType::INVALID, std::move(lexeme), startLoc);
 }
 
@@ -375,8 +376,10 @@ Token Lexer::scanSlashOrComment() {
         }
 
         // Unterminated block comment
-        m_diag.error(startLoc, "Unterminated block comment");
         std::string lexeme = m_source.substr(startOffset, m_cursor - startOffset);
+        size_t firstLineLen = lexeme.find_first_of("\r\n");
+        size_t errLen = (firstLineLen == std::string::npos) ? lexeme.size() : firstLineLen;
+        m_diag.error(startLoc, "Unterminated block comment", errLen > 0 ? errLen : 2, DiagnosticPhase::Lexer);
         return Token(TokenType::INVALID, std::move(lexeme), startLoc);
     }
 
