@@ -1,26 +1,39 @@
-# B-Minor Compiler Architecture
+# B-Minor Compiler Architecture (Phase 1 + Phase 2)
 
 ## 1. System Overview
 
-The B-Minor compiler front-end is designed as a modular, extensible compiler pipeline built strictly in Modern C++ (C++17) using only the C++ Standard Library. It decouples lexical analysis, parsing, AST representation, diagnostic emission, and output rendering.
+The B-Minor compiler front-end is a modular, extensible compiler and IDE analysis pipeline built strictly in **Modern C++ (C++17)** using **only the C++ Standard Library**. Phase 1 implements lexical analysis, recursive-descent parsing, AST construction, and syntax highlighting; Phase 2 extends the pipeline with hierarchical scoping, two-pass semantic analysis, strict type checking, structured JSON diagnostics, and an IntelliSense engine.
 
-```
+```text
 Source Code (.bminor)
        │
        ▼
-┌──────────────┐     All Tokens (with Trivia)
-│    Lexer     │──────────────────────────────────┐
-└──────────────┘                                  │
-       │ Filtered Tokens                          │
-       ▼                                          │
-┌──────────────┐                                  │
-│    Parser    │                                  │
-└──────────────┘                                  │
-       │ AST (Program)                            │
-       ▼                                          ▼
+┌──────────────┐     All Tokens (with Trivia + tokenIndex)
+│    Lexer     │────────────────────────────────────────────────────────┐
+└──────────────┘                                                        │
+       │ Filtered Tokens                                                │
+       ▼                                                                │
+┌──────────────┐                                                        │
+│    Parser    │  (LL(1)/LL(2) Recursive Descent + Panic-Mode Recovery) │
+└──────────────┘                                                        │
+       │ AST (with SourceSpan + endLoc)                                 │
+       ▼                                                                │
+┌────────────────────┐     Persistent Scope Tree                        │
+│ Semantic Analyzer  │──────────────────────────► ┌──────────────────┐  │
+│ (Two-Pass Visitor) │  Annotates ASTNode with:   │   SymbolTable    │  │
+│                    │  • typeAnnotation          │ (Global/Fn/Block)│  │
+│                    │  • resolvedSymbol          └────────┬─────────┘  │
+└─────────┬──────────┘                                     │            │
+          │ Annotated AST                                  ▼            ▼
+          ├─────────────────────────────────────► ┌───────────────────────┐
+          │                                       │  IntelliSense Engine  │
+          │                                       │ • Auto-Completion     │
+          │                                       │ • Scope-Exact Hover   │
+          │                                       └───────────────────────┘
+          ▼
 ┌────────────────────────────────────────────────────────┐
 │               Syntax Highlighter Core                  │
-│   (AST Visitor maps Function names vs Variables)       │
+│   (Uses resolvedSymbol + AST + Trivia + INVALID)       │
 └────────────────────────────────────────────────────────┘
                     │ Classified Spans
        ┌────────────┴────────────┐
@@ -29,6 +42,8 @@ Source Code (.bminor)
 │ ANSI Terminal│          │ Standalone   │
 │   Renderer   │          │ HTML Renderer│
 └──────────────┘          └──────────────┘
+
+* Shared across Lexer, Parser & SemanticAnalyzer: DiagnosticEngine (ANSI ^~~~ & JSON)
 ```
 
 ---
@@ -37,60 +52,34 @@ Source Code (.bminor)
 
 ### 2.1 The Visitor Pattern (`ASTVisitor`)
 All AST nodes inherit from `ASTNode` and implement `virtual void accept(ASTVisitor& visitor) = 0;`.
-This completely decouples AST representation from operations performed on the tree:
-- **`ASTPrinter`**: Traverses the AST to print a human-readable structural tree representation.
-- **`ASTHighlightClassifier`**: Traverses the AST to perform context-sensitive semantic classification (e.g. tagging identifiers as function declarations/calls versus variable names).
-- **Future Phase 2 / Phase 3 Visitors**: Semantic analysis, symbol table population, type checking, and CFG generation will be implemented as discrete visitor passes without modifying the core AST node classes.
+This decouples the AST data model from every compiler pass:
+- **`ASTPrinter`**: Renders indented tree output, optionally displaying Phase 2 `[type: ...]` and `[sym: ...]` annotations.
+- **`SemanticAnalyzer`**: Executes Pass 2 lexical scoping, initialization/usage tracking, and strict type checking.
+- **`ASTHighlightClassifier`**: Classifies identifiers using Phase 2 `resolvedSymbol` bindings when present (falling back cleanly to Phase 1 AST structure).
+- **`IdentifierFinder`**: Locates exact AST identifier nodes under a cursor `(line, column)` for IntelliSense Hover.
+- **Future Phase 3 Visitors**: CFG construction, Call Graph extraction, Data-Flow Analysis, and Refactoring plug in directly as additional visitors.
 
-### 2.2 Trivia Preservation for Character-Exact Highlighting
-Compilers often discard whitespace and comments during tokenization. To support a high-fidelity syntax highlighter that preserves the user's exact source formatting (indentation, newlines, comments):
-1. The `Lexer` scans every byte of input, producing a complete stream of `Token` instances (including `WHITESPACE`, `COMMENT_SINGLE`, `COMMENT_BLOCK`, and `INVALID`).
-2. Each non-trivia token retains its 0-based `tokenIndex` in the full stream.
-3. The `Parser` receives a filtered view of the tokens, while the AST retains `tokenIndex` references.
-4. The `SyntaxHighlighter` merges the full token stream with AST context, guaranteeing that concatenating all spans reproduces the original input byte-for-byte.
+### 2.2 Trivia Preservation & Exact Source Spans
+- The `Lexer` preserves `WHITESPACE`, `COMMENT_SINGLE`, `COMMENT_BLOCK`, and `INVALID` tokens with 0-based `tokenIndex` values so the syntax highlighter reproduces the source byte-for-byte.
+- Every `ASTNode` records both `loc` (start) and `endLoc` (end), forming a `SourceSpan` with `contains(line, column)`.
+- `Parser::parseBlockStmt()` extends unclosed blocks past EOF so incomplete-code IntelliSense queries still resolve active lexical scopes.
 
-### 2.3 Panic-Mode Error Recovery
-Both lexical and syntactic analyzers are designed with error resilience:
-- The **Lexer** logs invalid characters or unterminated constructs, emits `TOKEN_INVALID`, advances, and continues scanning.
-- The **Parser** implements Panic-Mode Synchronization: upon encountering a syntax error, it reports a diagnostic and advances tokens until a synchronization point (`;`, `}`, or statement-starting keywords like `if`, `for`, `while`, `return`, `print`, or declarations). This allows reporting multiple independent syntax errors without cascading cascades or aborting.
+### 2.3 Two-Pass Semantic Resolution & Persistent Symbol Table
+- **Pass 1 (`collectGlobalDeclarations`)** scans all top-level globals and functions before any function body is analyzed, supporting forward function calls, mutual recursion, and prototype-definition signature verification.
+- **Pass 2 (`SemanticAnalyzer::visit`)** constructs a **persistent tree** of `Scope` nodes (`Global`, `Function`, `Block`), retaining all child scopes after exit so `--symbols` and `IntelliSenseEngine::findScopeAt(line, column)` can inspect any scope post-analysis.
+- **`TypeInfo::Error()`** suppresses cascading type diagnostics whenever a subexpression fails resolution or type checking.
 
-### 2.4 Diagnostic Engine with Visual Caret
-The `DiagnosticEngine` captures structured diagnostic objects (`DiagnosticLevel`, `SourceLocation`, message). When rendered, it prints Clang-style formatted messages with line context and a visual caret `^` pointing directly to the offending column.
+### 2.4 Structured Multi-Phase Diagnostics (`DiagnosticEngine`)
+Every `Diagnostic` stores `severity` (`error`, `warning`, `info`, `note`), `phase` (`lexer`, `parser`, `semantic`), `location` (`file`, `line`, `column`), `length`, and `message`.
+- Human-readable terminal output displays source line context with `^~~~` matching `length`.
+- Machine-readable JSON export (`--diagnostics-json`) emits a valid JSON array suitable for IDE/LSP integration.
 
 ---
 
-## 3. Integration Plan for Future Phases
+## 3. Readiness for Phase 3 (Program Analysis & Refactoring)
 
-### 3.1 Phase 2: Semantic Analysis, Symbol Table, and Type Checking
-The AST node hierarchy already includes explicit hooks reserved for Phase 2:
-```cpp
-class ASTNode {
-public:
-    SourceLocation loc;
-    size_t tokenIndex{0};
-    std::shared_ptr<TypeInfo> typeAnnotation{nullptr}; // Reserved for Phase 2
-    void* customAnnotation{nullptr};                  // Reserved for Phase 2/3
-    ...
-};
-```
-
-1. **Scoped Symbol Table (`SymbolTable`)**:
-   - Represents nested lexical scopes (`GlobalScope`, `FunctionScope`, `BlockScope`).
-   - Supports `enterScope()`, `exitScope()`, `insert(Symbol)`, and `lookup(name)`.
-   - Distinguishes variable symbols from function signatures.
-2. **Type Checking Pass (`TypeChecker : public ASTVisitor`)**:
-   - Computes expression types and populates `node.typeAnnotation`.
-   - Verifies assignment type compatibility (e.g. integer to integer, array element matching).
-   - Validates function call arguments against parameter signatures.
-   - Performs type inference for variables declared with `auto`.
-
-### 3.2 Phase 3: Control-Flow Graph (CFG) & Refactoring
-1. **Control-Flow Graph (`CFG`)**:
-   - A graph of basic blocks containing linear sequences of three-address code or statement pointers.
-   - Edges represent conditional and unconditional branches generated directly from `IfStmt`, `ForStmt`, `WhileStmt`, and `ReturnStmt`.
-2. **Call Graph**:
-   - Interprocedural call graph mapping `FuncDecl` callers to `CallExpr` callees.
-3. **Data-Flow Analysis**:
-   - Generic iterative data-flow analysis framework (reaching definitions, liveness analysis, dead code elimination).
-4. **AST-Driven Refactoring**:
-   - Because tokens and trivia are preserved, AST transformations (such as renaming variables or reformatting code) can write back changes to source code while maintaining untouched comments and formatting.
+Phase 2 leaves the front-end fully prepared for Phase 3:
+1. **Control-Flow Graph (CFG)**: Every statement (`IfStmt`, `ForStmt`, `WhileStmt`, `ReturnStmt`, `BlockStmt`) is type-checked and span-annotated for direct basic-block construction.
+2. **Call Graph**: Every `CallExpr` carries `resolvedSymbol` pointing directly to the target `Function` symbol in `GlobalScope`, and every `Symbol` maintains its exact `references` vector.
+3. **Data-Flow Analysis**: `ASTNode::customAnnotation` remains reserved for per-node CFG/DFA facts (liveness, reaching definitions, constant propagation).
+4. **AST-Driven Refactoring**: Because every symbol tracks `definitionLoc`, `definitionLength`, and all `references` (strictly separated across shadowed scopes), rename-symbol refactoring can rewrite exact token spans while preserving all comments and whitespace trivia.
