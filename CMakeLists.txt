@@ -19,6 +19,7 @@ add_library(bminor_frontend STATIC
     src/ANSIRenderer.cpp
     src/HTMLRenderer.cpp
     src/TypeInfo.cpp
+    src/SymbolTable.cpp
 )
 
 add_executable(bminor_cc src/main.cpp)
