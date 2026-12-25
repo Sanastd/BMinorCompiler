@@ -2,6 +2,7 @@
 #define BMINOR_AST_PRINTER_HPP
 
 #include "ast/AST.hpp"
+#include <functional>
 #include <iostream>
 #include <string>
 
@@ -9,7 +10,7 @@ namespace bminor {
 
 class ASTPrinter : public ASTVisitor {
 public:
-    explicit ASTPrinter(std::ostream& out = std::cout);
+    explicit ASTPrinter(std::ostream& out = std::cout, bool showSemanticInfo = true);
 
     void print(ASTNode& node);
 
@@ -43,9 +44,11 @@ public:
 
 private:
     std::ostream& m_out;
+    bool m_showSemanticInfo{true};
     int m_indent{0};
 
     void printIndent() const;
+    void printAnnotations(const ASTNode& node) const;
     void withIndent(const std::function<void()>& fn);
 };
 

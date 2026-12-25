@@ -1,4 +1,5 @@
 #include "highlighter/SyntaxHighlighter.hpp"
+#include "semantic/SymbolTable.hpp"
 #include <unordered_set>
 #include <unordered_map>
 
@@ -149,7 +150,12 @@ public:
     }
 
     void visit(Identifier& node) override {
-        // If not already classified as FunctionName, mark as VariableIdentifier
+        if (node.resolvedSymbol) {
+            tokenKinds[node.tokenIndex] = (node.resolvedSymbol->kind == SymbolKind::Function)
+                                              ? HighlightKind::FunctionName
+                                              : HighlightKind::VariableIdentifier;
+            return;
+        }
         if (tokenKinds.find(node.tokenIndex) == tokenKinds.end()) {
             if (functionNames.find(node.name) != functionNames.end()) {
                 tokenKinds[node.tokenIndex] = HighlightKind::FunctionName;
