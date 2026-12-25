@@ -97,9 +97,10 @@ std::vector<std::pair<Symbol*, int>> Scope::collectVisibleSymbolsWithDepth(const
         for (Symbol* sym : cur->orderedSymbols) {
             if (!sym) continue;
             if (seen.find(sym->name) != seen.end()) {
-                continue;
+                continue; // Shadowed by an inner scope
             }
 
+            // Enforce declaration-before-use for local variables
             if (cur->kind != ScopeKind::Global && sym->kind == SymbolKind::Variable) {
                 if (sym->definitionLoc.isAfterOrAt(cursorLoc.line, cursorLoc.column)) {
                     continue;
@@ -213,4 +214,4 @@ void SymbolTable::print(std::ostream& out) const {
     printScopeRecursive(m_globalScope.get(), out, 0);
 }
 
-}
+} // namespace bminor

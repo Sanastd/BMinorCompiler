@@ -77,18 +77,26 @@ public:
     Scope(ScopeKind k, std::string n, Scope* p, SourceSpan sp)
         : kind(k), name(std::move(n)), parent(p), span(std::move(sp)) {}
 
+    /// Inserts a symbol into this scope. Returns nullptr if a symbol with the same name already exists locally.
     Symbol* define(std::unique_ptr<Symbol> symbol);
 
+    /// Looks up a symbol strictly in this scope.
     Symbol* lookupLocal(const std::string& symName) const;
 
+    /// Walks from this scope outward to Global scope.
     Symbol* lookup(const std::string& symName) const;
 
+    /// Walks from parent scope outward to Global scope (for shadowing detection).
     Symbol* lookupOuter(const std::string& symName) const;
 
+    /// Creates and retains a child scope in the persistent scope tree.
     Scope* addChild(ScopeKind childKind, std::string childName, SourceSpan childSpan);
 
+    /// Collects all symbols visible at cursorLoc respecting lexical scoping, shadowing,
+    /// and declaration-before-use for local variables.
     std::vector<Symbol*> collectVisibleSymbols(const SourceLocation& cursorLoc) const;
 
+    /// Same as collectVisibleSymbols, paired with lexical scope distance (0 = current scope, 1 = parent, ...).
     std::vector<std::pair<Symbol*, int>> collectVisibleSymbolsWithDepth(const SourceLocation& cursorLoc) const;
 };
 
@@ -104,9 +112,11 @@ public:
 
     size_t nextDeclOrder() { return m_nextDeclOrder++; }
 
+    /// Returns the innermost scope whose SourceSpan contains (line, column).
     const Scope* findScopeAt(size_t line, size_t column) const;
     Scope* findScopeAt(size_t line, size_t column);
 
+    /// Prints the entire persistent hierarchical symbol table.
     void print(std::ostream& out) const;
 
 private:
@@ -118,6 +128,6 @@ private:
     static void printScopeRecursive(const Scope* scope, std::ostream& out, int indent);
 };
 
-}
+} // namespace bminor
 
-#endif
+#endif // BMINOR_SYMBOL_TABLE_HPP
